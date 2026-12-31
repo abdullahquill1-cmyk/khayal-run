@@ -97,7 +97,7 @@ var PW = 26, PH = 46;      // player hitbox
 var state = 'menu';        // menu | run | dying | over
 var score = 0, best = 0, runTime = 0, dist = 0, speed = SPEED0;
 var floorOff = 0, archOff = 0, shelfOff = 0, shake = 0, deathT = 0;
-var nextSpawn = 620, runPhase = 0, flash = 0;
+var nextSpawn = 780, runPhase = 0, flash = 0;
 var obstacles = [], pages = [], sparks = [], dust = [];
 var pool = {obs:[], pag:[], spr:[]};
 
@@ -231,7 +231,7 @@ var player = { y: GROUND, vy: 0, onGround: true, holding: false, holdT: 0, tilt:
 function resetRun(){
   obstacles.length = 0; pages.length = 0; sparks.length = 0;
   pool.obs.length = 0; pool.pag.length = 0; pool.spr.length = 0;
-  score = 0; runTime = 0; dist = 0; speed = SPEED0; nextSpawn = 620;
+  score = 0; runTime = 0; dist = 0; speed = SPEED0; nextSpawn = 780;
   floorOff = 0; archOff = 0; shelfOff = 0; shake = 0; flash = 0; deathT = 0;
   player.y = GROUND; player.vy = 0; player.onGround = true;
   player.holding = false; player.holdT = 0; player.tilt = 0;
@@ -416,7 +416,7 @@ function drawBackground(){
   ctx.fillRect(0, 0, W, H);
 
   // far arches
-  ctx.strokeStyle = 'rgba(212,175,55,0.13)';
+  ctx.strokeStyle = 'rgba(212,175,55,0.20)';
   ctx.lineWidth = 2;
   var ax = -archOff;
   while (ax < W + 120){
@@ -433,7 +433,7 @@ function drawBackground(){
     ctx.lineTo(ax + 106, GROUND - 6);
     ctx.strokeStyle = 'rgba(212,175,55,0.07)';
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(212,175,55,0.13)';
+    ctx.strokeStyle = 'rgba(212,175,55,0.20)';
     ax += 260;
   }
 
@@ -442,9 +442,9 @@ function drawBackground(){
   var k = 0;
   while (sx < W + 90){
     var hh = 150 + Math.abs(Math.sin((k + Math.floor(shelfOff/150))*1.7))*130;
-    ctx.fillStyle = 'rgba(20,17,10,0.9)';
+    ctx.fillStyle = 'rgba(28,24,14,0.95)';
     ctx.fillRect(sx, GROUND - hh, 74, hh);
-    ctx.strokeStyle = 'rgba(212,175,55,0.16)';
+    ctx.strokeStyle = 'rgba(212,175,55,0.24)';
     ctx.lineWidth = 1;
     ctx.strokeRect(sx + 0.5, GROUND - hh + 0.5, 73, hh - 1);
     for (var r = 0; r < 4; r++){
@@ -715,7 +715,14 @@ window.__khayal = {
   best: function(){ return best; },
   jump: function(){ press(); },
   release: function(){ release(); },
-  start: function(){ startGame(); }
+  start: function(){ startGame(); },
+  world: function(){
+    var list = [];
+    for (var i = 0; i < obstacles.length; i++){
+      list.push({x: obstacles[i].x, w: obstacles[i].w, h: obstacles[i].h});
+    }
+    return {obs: list, speed: speed, y: player.y, onGround: player.onGround, px: PX*W, vw: W};
+  }
 };
 })();
 </script>
