@@ -402,7 +402,7 @@ function update(dt){
 }
 
 /* ---------- drawing ---------- */
-var bgGrad = null, bgKey = '';
+var bgGrad = null, bgKey = '', veil = null;
 function drawBackground(){
   var key = W + 'x' + H;
   if (key !== bgKey){
@@ -410,6 +410,10 @@ function drawBackground(){
     bgGrad.addColorStop(0, '#241d0c');
     bgGrad.addColorStop(0.45, '#12100a');
     bgGrad.addColorStop(1, '#05050a');
+    veil = ctx.createLinearGradient(0, 0, 0, GROUND);
+    veil.addColorStop(0, 'rgba(7,7,10,0.62)');
+    veil.addColorStop(0.72, 'rgba(7,7,10,0.26)');
+    veil.addColorStop(1, 'rgba(7,7,10,0)');
     bgKey = key;
   }
   ctx.fillStyle = bgGrad;
@@ -442,17 +446,19 @@ function drawBackground(){
   var k = 0;
   while (sx < W + 90){
     var hh = 150 + Math.abs(Math.sin((k + Math.floor(shelfOff/150))*1.7))*130;
-    ctx.fillStyle = 'rgba(28,24,14,0.95)';
+    ctx.fillStyle = 'rgba(26,22,14,0.55)';
     ctx.fillRect(sx, GROUND - hh, 74, hh);
-    ctx.strokeStyle = 'rgba(212,175,55,0.24)';
+    ctx.strokeStyle = 'rgba(212,175,55,0.10)';
     ctx.lineWidth = 1;
     ctx.strokeRect(sx + 0.5, GROUND - hh + 0.5, 73, hh - 1);
     for (var r = 0; r < 4; r++){
-      ctx.fillStyle = 'rgba(212,175,55,' + (0.05 + (r%2)*0.03) + ')';
+      ctx.fillStyle = 'rgba(212,175,55,' + (0.035 + (r%2)*0.02) + ')';
       ctx.fillRect(sx + 6, GROUND - hh + 18 + r*34, 62, 3);
     }
     sx += 150; k++;
   }
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 0, W, GROUND);
 }
 
 function drawFloor(){
@@ -506,22 +512,26 @@ function drawObstacle(o){
   var top = GROUND - o.h;
   if (o.type === 0){
     // collapsing shelf
-    ctx.fillStyle = '#16130c';
+    ctx.fillStyle = 'rgba(240,217,140,0.07)';
+    ctx.beginPath();
+    ctx.ellipse(o.x + o.w/2, GROUND + 1, o.w*0.8, 7, 0, 0, 6.2832);
+    ctx.fill();
+    ctx.fillStyle = '#100e09';
     ctx.fillRect(o.x, top, o.w, o.h);
-    ctx.strokeStyle = 'rgba(212,175,55,0.6)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(240,217,140,0.9)';
+    ctx.lineWidth = 1.8;
     ctx.strokeRect(o.x + 0.5, top + 0.5, o.w - 1, o.h - 1);
     var rows = Math.floor(o.h / 22);
     for (var r = 0; r < rows; r++){
       var y = top + 8 + r*22;
-      ctx.fillStyle = 'rgba(212,175,55,0.5)';
+      ctx.fillStyle = 'rgba(240,217,140,0.75)';
       ctx.fillRect(o.x + 3, y, o.w - 6, 1.4);
       for (var b = 0; b < 4; b++){
         var bh = 12 + ((o.seed*97 + r*13 + b*29) % 7);
         var bw = (o.w - 8) / 4 - 2;
         ctx.fillStyle = (b % 2)
-          ? 'rgba(240,217,140,' + (0.16 + (r%3)*0.05) + ')'
-          : 'rgba(120,180,175,' + (0.10 + (r%2)*0.05) + ')';
+          ? 'rgba(240,217,140,' + (0.30 + (r%3)*0.07) + ')'
+          : 'rgba(140,205,200,' + (0.20 + (r%2)*0.06) + ')';
         ctx.fillRect(o.x + 4 + b*(bw+2), y + 2, bw, bh);
       }
     }
@@ -542,7 +552,7 @@ function drawObstacle(o){
     ctx.lineTo(o.x + o.w, GROUND);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(150,120,220,0.28)';
+    ctx.strokeStyle = 'rgba(160,135,235,0.55)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.strokeStyle = 'rgba(180,200,255,0.20)';
@@ -550,7 +560,7 @@ function drawObstacle(o){
     ctx.moveTo(o.x + o.w*0.2, GROUND - o.h*0.55);
     ctx.quadraticCurveTo(o.x + o.w*0.45, GROUND - o.h*0.9, o.x + o.w*0.7, GROUND - o.h*0.5);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(60,40,90,0.25)';
+    ctx.fillStyle = 'rgba(80,55,130,0.35)';
     ctx.beginPath();
     ctx.ellipse(o.x + o.w*0.5, GROUND + 2, o.w*0.52, 5, 0, 0, 6.2832);
     ctx.fill();
